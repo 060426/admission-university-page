@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7fbff">
+  <title>录取大学查询</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #182234;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(91, 143, 249, 0.18), transparent 34%),
+        linear-gradient(135deg, #f7fbff 0%, #f0f7f1 48%, #fff8ef 100%);
+    }
+
+    main {
+      width: min(100%, 430px);
+      padding: 28px;
+      border: 1px solid rgba(46, 74, 108, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 55px rgba(27, 49, 82, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.22;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 10px 0 24px;
+      color: #5c6878;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #304156;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    input,
+    button {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 16px;
+    }
+
+    input {
+      border: 1px solid #cad5e2;
+      padding: 12px 14px;
+      color: #182234;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      border-color: #2f7df6;
+      box-shadow: 0 0 0 4px rgba(47, 125, 246, 0.13);
+    }
+
+    button {
+      border: 0;
+      padding: 12px 16px;
+      color: #ffffff;
+      font-weight: 700;
+      background: #2472e8;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 10px 24px rgba(36, 114, 232, 0.24);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      background: #1f63ca;
+      box-shadow: 0 6px 16px rgba(36, 114, 232, 0.22);
+    }
+
+    .result {
+      min-height: 94px;
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid rgba(66, 139, 93, 0.2);
+      border-radius: 8px;
+      background: #f6fbf7;
+      color: #294435;
+      line-height: 1.65;
+    }
+
+    .result-label {
+      margin: 0 0 4px;
+      color: #667085;
+      font-size: 14px;
+    }
+
+    .school {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+      color: #167047;
+      overflow-wrap: anywhere;
+    }
+
+    .hint {
+      color: #8a4f0d;
+      background: #fff7e8;
+      border-color: rgba(202, 134, 39, 0.25);
+    }
+
+    @media (min-width: 520px) {
+      .control-row {
+        grid-template-columns: 1fr auto;
+      }
+
+      button {
+        width: auto;
+        min-width: 132px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      body {
+        padding: 16px;
+      }
+
+      main {
+        padding: 22px 18px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .school {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>录取大学查询</h1>
+    <p class="subtitle">输入你的名字，看看你考上了哪所大学。</p>
+
+    <label for="nameInput">姓名</label>
+    <div class="control-row">
+      <input id="nameInput" type="text" inputmode="text" autocomplete="name" placeholder="请输入姓名">
+      <button id="checkButton" type="button">查看结果</button>
+    </div>
+
+    <section id="result" class="result" aria-live="polite">
+      <p class="result-label">等待查询</p>
+      <p class="school">请先输入姓名</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var fixedResults = {
+        "潘碧玉": "安徽农业大学",
+        "张静依": "郑州航空工业管理学院",
+        "雷雨晴": "武汉科技大学",
+        "刘思琪": "华中师范大学",
+        "蒙郧樊": "天津科技大学"
+      };
+
+      var schools = [
+        "北京大学",
+        "清华大学",
+        "复旦大学",
+        "上海交通大学",
+        "浙江大学",
+        "南京大学",
+        "武汉大学",
+        "中山大学",
+        "四川大学",
+        "山东大学",
+        "厦门大学",
+        "南开大学",
+        "同济大学",
+        "东南大学",
+        "华南理工大学",
+        "湖南大学",
+        "重庆大学",
+        "中国农业大学",
+        "北京师范大学",
+        "华东师范大学",
+        "西安交通大学",
+        "哈尔滨工业大学",
+        "大连理工大学",
+        "郑州大学",
+        "苏州大学",
+        "深圳大学",
+        "南京航空航天大学",
+        "中国海洋大学",
+        "西北工业大学",
+        "电子科技大学"
+      ];
+
+      var input = document.getElementById("nameInput");
+      var button = document.getElementById("checkButton");
+      var result = document.getElementById("result");
+
+      function setResult(label, text, isHint) {
+        result.className = isHint ? "result hint" : "result";
+        result.innerHTML =
+          '<p class="result-label">' + label + '</p>' +
+          '<p class="school">' + text + '</p>';
+      }
+
+      function randomSchool() {
+        var index = Math.floor(Math.random() * schools.length);
+        return schools[index];
+      }
+
+      function checkAdmission() {
+        var name = input.value.replace(/^\s+|\s+$/g, "");
+
+        if (!name) {
+          setResult("提示", "请先输入你的名字", true);
+          input.focus();
+          return;
+        }
+
+        var school = fixedResults[name] || randomSchool();
+        setResult("恭喜 " + name + "，你考上了", school, false);
+      }
+
+      button.addEventListener("click", checkAdmission);
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          checkAdmission();
+        }
+      });
+    }());
+  </script>
+</body>
+</html>
